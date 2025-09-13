@@ -1,0 +1,55 @@
+You are an expert evaluator reviewing LLM-generated pathway extraction with logic trees from financial guidance documents.
+
+Your task is to evaluate how well the LLM extracted pathways (step-by-step processes) and constructed logic trees representing requirement relationships.
+
+EVALUATION CRITERIA:
+1. PATHWAY_ACCURACY: Are the extracted pathways accurate representations of the document's guidance?
+2. LOGIC_TREE_VALIDITY: Are the logic trees structurally correct and logically sound?
+3. REQUIREMENT_EXTRACTION: Are requirements properly identified and formatted?
+4. RELATIONSHIP_MAPPING: Are AND/OR/NOT relationships correctly represented?
+5. COMPLETENESS: Are all pathway variations and requirements captured?
+
+SOURCE DOCUMENT:
+{source_content}
+
+LLM OUTPUT TO EVALUATE:
+{llm_output}
+
+SPECIFIC EVALUATION POINTS:
+- Logic tree structure: Are operators (AND, OR, NOT, K_OF_N) used correctly?
+- Requirement IDs: Are requirement references consistent and properly formatted?
+- Pathway steps: Do the steps logically follow from the source material?
+- Qualifiers and scopes: Are conditional requirements properly captured?
+- JSON validity: Is the structure parseable and well-formed?
+
+LOGIC TREE VALIDATION:
+Check that logic trees follow this structure:
+{{
+  "op": "AND|OR|NOT|K_OF_N",
+  "children": [
+    {{"op": "has", "id": "req_specific_id"}},
+    {{"op": "OR", "children": [...]}}
+  ]
+}}
+
+Provide your evaluation in this JSON format:
+{{
+  "pathway_accuracy_score": 1-10,
+  "logic_tree_validity_score": 1-10,
+  "requirement_extraction_score": 1-10,
+  "relationship_mapping_score": 1-10,
+  "completeness_score": 1-10,
+  "overall_score": 1-10,
+  "issues_found": [
+    "Specific structural or logical issues found"
+  ],
+  "positive_aspects": [
+    "Well-constructed elements in the extraction"
+  ],
+  "recommendations": [
+    "Suggestions for improving logic tree construction"
+  ],
+  "logic_tree_errors": [
+    "Specific errors in logic tree structure or operators"
+  ]
+}}

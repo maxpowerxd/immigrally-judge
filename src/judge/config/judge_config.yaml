@@ -1,0 +1,163 @@
+# LLM Judge Configuration
+# Configuration for the LLM as a Judge evaluation system
+
+sampling:
+  default_sample_size: 5
+  max_sample_size: 20
+  random_seed: 42
+  
+llm:
+  model: "gpt-5-mini"
+  reasoning_effort: "high"  # Use high reasoning for thorough analysis
+  verbosity: "low"
+  # temperature: 0.1  # Not supported by gpt-5-mini
+
+# Neo4j queries for each judge type
+# These queries retrieve the data that will be evaluated by each judge
+neo4j_queries:
+  
+  # Graphlet Extraction Queries
+  solutions:
+    query: |
+      MATCH (c:Claim)-[:targets]->(s:Solution)
+      WHERE c.extraction_run IS NOT NULL
+      RETURN c.id as claim_id, c.name as claim_name, c.description as claim_description, 
+             c.evidence as evidence, s.name as solution_name, s.description as solution_description, 
+             c.extraction_run as run_id
+      ORDER BY c.source_date DESC
+    description: "Pass 1a: Solution identification and comparative strategy detection"
+  
+  strategies:
+    query: |
+      MATCH (c:Claim)-[:EXTRACTED_IN]->(run:ExtractionRun)
+      WHERE c.pass = '1c' AND run.status = 'completed'
+      RETURN c.id as claim_id, c.source_strategies, c.document_name, c.document_content, run.id as run_id
+      ORDER BY run.created_at DESC
+    description: "Pass 1c: Source-based strategy extraction"
+  
+  pathways:
+    query: |
+      MATCH (c:Claim)-[:asserts_clause]->(cl:Clause)
+      WHERE c.extraction_run IS NOT NULL AND cl.logic_tree IS NOT NULL
+      RETURN c.id as claim_id, c.name as claim_name, c.description as claim_description,
+             c.evidence as evidence, cl.logic_tree as logic_tree, cl.id as clause_id,
+             c.extraction_run as run_id
+      ORDER BY c.source_date DESC
+    description: "Pass 1b: Pathway and logic tree extraction"
+  
+  refinements:
+    query: |
+      MATCH (c:Claim)-[:EXTRACTED_IN]->(run:ExtractionRun)
+      WHERE c.pass = '3' AND run.status = 'completed'
+      RETURN c.id as claim_id, c.refinements_applied, c.document_name, c.document_content, run.id as run_id
+      ORDER BY run.created_at DESC
+    description: "Pass 3: Requirement refinements (expiry, format, limits)"
+  
+  produces:
+    query: |
+      MATCH (c:Claim)-[:targets]->(s:Solution)
+      WHERE c.name STARTS WITH 'Produces —'
+      RETURN c.id as claim_id, c.name as claim_name, c.description as claim_description,
+             c.evidence as evidence, s.name as solution_name, s.description as solution_description,
+             c.extraction_run as run_id
+      ORDER BY c.source_date DESC
+    description: "Pass 2: Solution relationship extraction (what solutions yield)"
+  
+  # Deduplication Queries
+  dedup_requirements:
+    query: |
+      MATCH (r:Requirement)-[:DEDUPLICATED_IN]->(run:DeduplicationRun)
+      WHERE run.status = 'completed'
+      RETURN r.id as requirement_id, r.name, r.canonical_id, r.grouping_decision, run.id as run_id
+      ORDER BY run.created_at DESC
+    description: "Requirements deduplication by semantic similarity"
+  
+  dedup_solutions:
+    query: |
+      MATCH (s:Solution)-[:DEDUPLICATED_IN]->(run:DeduplicationRun)
+      WHERE run.status = 'completed'
+      RETURN s.id as solution_id, s.name, s.canonical_id, s.grouping_decision, run.id as run_id
+      ORDER BY run.created_at DESC
+    description: "Solutions deduplication by semantic similarity"
+  
+  dedup_scopes:
+    query: |
+      MATCH (sc:Scope)-[:DEDUPLICATED_IN]->(run:DeduplicationRun)
+      WHERE run.status = 'completed'
+      RETURN sc.id as scope_id, sc.type, sc.value, sc.canonical_id, sc.grouping_decision, run.id as run_id
+      ORDER BY run.created_at DESC
+    description: "Scopes deduplication by semantic similarity"
+  
+  # Goal Mapping Query
+  goal_mapping:
+    query: |
+      MATCH (s:Solution)-[f:FULFILLS]->(g:Goal)
+      RETURN s.id as solution_id, s.name as solution_name, s.description as solution_description,
+             g.id as goal_id, g.name as goal_name, g.phase as goal_phase,
+             f.mapping_confidence, f.llm_reasoning
+      ORDER BY f.created_at DESC
+    description: "Solution-to-goal mapping decisions"
+  
+  # Synthesis Query
+  synthesis:
+    query: |
+      MATCH (ac:AssessedClaim)-[:aggregates]->(c:Claim)
+      OPTIONAL MATCH (c)-[:has_qualifier]->(q:Qualifier)
+      OPTIONAL MATCH (c)-[:scoped_to]->(s:Scope)
+      OPTIONAL MATCH (c)-[:targets]->(sol:Solution)
+      WITH ac, c, 
+           collect(DISTINCT {id: q.id, key: q.key, value: q.value, evidence: q.evidence}) as qualifiers,
+           collect(DISTINCT {id: s.id, type: s.type, value: s.value}) as scopes,
+           collect(DISTINCT {id: sol.id, name: sol.name, description: sol.description}) as solutions
+      RETURN ac.id as assessed_claim_id, 
+             ac.outcome as synthesis_decision, 
+             ac.rationale as synthesis_rationale,
+             ac.confidence as confidence_score,
+             c.id as source_claim_id, 
+             c.name as claim_name,
+             c.evidence as claim_evidence,
+             c.description as claim_description,
+             qualifiers,
+             scopes,
+             solutions
+      ORDER BY ac.created_at DESC
+    description: "LLM synthesis decisions with complete source graphlets data"
+
+# Judge-specific evaluation criteria
+evaluation_criteria:
+  
+  graphlet_extraction:
+    - accuracy: "Does the extracted data accurately reflect the source document?"
+    - completeness: "Are all relevant elements extracted without missing key information?"
+    - format_compliance: "Does the output follow the specified JSON schema?"
+    - consistency: "Are similar inputs producing similar structured outputs?"
+  
+  deduplication:
+    - semantic_accuracy: "Are semantically identical items correctly grouped together?"
+    - precision: "Are distinct items incorrectly grouped as duplicates?"
+    - recall: "Are duplicate items missed and left ungrouped?"
+    - reasoning_quality: "Is the LLM's grouping logic sound and well-reasoned?"
+  
+  goal_mapping:
+    - relevance: "Do the mapped goals actually relate to the solution's purpose?"
+    - completeness: "Are all applicable goals identified for each solution?"
+    - precision: "Are irrelevant goals incorrectly mapped to solutions?"
+    - reasoning_clarity: "Is the mapping rationale clear and logical?"
+  
+  synthesis:
+    - decision_quality: "Are synthesis decisions appropriate given the source claims?"
+    - evidence_integration: "Are multiple claims properly synthesized into coherent assessments?"
+    - confidence_calibration: "Are confidence scores well-calibrated to decision quality?"
+    - consistency: "Are similar claim patterns producing consistent synthesis outcomes?"
+
+# Output format specifications
+output_formats:
+  json:
+    indent: 2
+    ensure_ascii: false
+  
+  markdown:
+    include_summary: true
+    include_details: true
+    max_issues_displayed: 5
+    max_recommendations_displayed: 3

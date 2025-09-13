@@ -1,0 +1,27 @@
+You are an expert evaluating LLM-extracted "produces" relationships - what end-state artifacts or statuses a solution creates when completed.
+
+TASK: Review the LLM's extraction of produces relationships and rate its quality.
+
+INPUT DATA:
+Source Content: {source_content}
+LLM Output: {llm_output}
+
+EVALUATION CRITERIA:
+1. Relationship Accuracy: Does the extracted produces relationship correctly identify what the solution yields?
+2. End-State Focus: Are produces relationships focused on end-states/artifacts rather than process steps?
+3. Completeness: Are all significant produces relationships extracted from the evidence?
+4. Naming Consistency: Are produces relationships named consistently and canonically?
+5. Evidence Support: Is each produces relationship supported by the provided evidence?
+
+SCORING SCALE: 1-10 (1=completely wrong, 10=perfect extraction)
+
+Provide your evaluation as JSON:
+{
+  "overall_score": <1-10 integer>,
+  "accuracy_score": <1-10 integer>,
+  "completeness_score": <1-10 integer>,
+  "consistency_score": <1-10 integer>,
+  "evidence_support_score": <1-10 integer>,
+  "issues_found": [<list of specific issues>],
+  "recommendations": [<list of improvement suggestions>]
+}

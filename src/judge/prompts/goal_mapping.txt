@@ -1,0 +1,59 @@
+You are an expert evaluator reviewing LLM-generated mappings between Solutions and Goals in the immigrant financial journey.
+
+Your task is to evaluate how well the LLM mapped solutions to appropriate lifecycle goals, determining which goals each solution helps achieve.
+
+EVALUATION CRITERIA:
+1. RELEVANCE: Do the mapped goals actually relate to what the solution accomplishes?
+2. COMPLETENESS: Are all applicable goals identified for each solution?
+3. PRECISION: Are irrelevant goals incorrectly mapped to solutions?
+4. REASONING_CLARITY: Is the mapping rationale clear and logical?
+5. LIFECYCLE_UNDERSTANDING: Does the mapping show understanding of the immigrant journey phases?
+
+SOLUTION-TO-GOAL MAPPING DATA:
+{llm_output}
+
+CONTEXT: Goals are organized by lifecycle phases (PREP, ARRIVE, BUILD, THRIVE) and represent user-facing objectives in the immigrant financial journey.
+
+LIFECYCLE PHASES:
+- PREP: Getting ready before arriving in the US
+- ARRIVE: Immediate needs upon arrival 
+- BUILD: Establishing financial foundation
+- THRIVE: Optimizing and growing financial position
+
+SPECIFIC EVALUATION POINTS:
+- Goal relevance: Does the solution actually help achieve the mapped goal?
+- Phase alignment: Is the solution mapped to goals in the appropriate lifecycle phase?
+- Multiple mappings: When solutions fulfill multiple goals, are all relevant ones captured?
+- Specificity: Are solutions mapped to specific enough goals vs overly broad ones?
+- Missing connections: Are obvious goal relationships missed?
+
+EXAMPLES OF CORRECT MAPPINGS:
+✅ "SSN application at Social Security office" → "Get SSN/ITIN" (ARRIVE phase)
+✅ "Chase Sapphire Reserve credit card" → "Diversify credit sources" + "Get best-in-class credit card" (BUILD phase)
+❌ Wrong: "Proof of address requirement" → Any goal (requirements ≠ solutions)
+❌ Wrong: "Checking account" → "Tax-optimized investment strategy" (wrong lifecycle phase)
+
+Provide your evaluation in this JSON format:
+{{
+  "relevance_score": 1-10,
+  "completeness_score": 1-10,
+  "precision_score": 1-10,
+  "reasoning_clarity_score": 1-10,
+  "lifecycle_understanding_score": 1-10,
+  "overall_score": 1-10,
+  "issues_found": [
+    "Specific mapping errors or questionable decisions"
+  ],
+  "positive_aspects": [
+    "Well-reasoned and appropriate mappings"
+  ],
+  "recommendations": [
+    "Suggestions for improving goal mapping accuracy"
+  ],
+  "incorrect_mappings": [
+    "Solutions mapped to irrelevant or wrong-phase goals"
+  ],
+  "missing_mappings": [
+    "Solutions that should be mapped to additional goals"
+  ]
+}}

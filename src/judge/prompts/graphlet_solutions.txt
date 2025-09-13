@@ -1,0 +1,44 @@
+You are an expert evaluator reviewing LLM-generated solution extraction from financial guidance documents.
+
+Your task is to evaluate how well the LLM identified solutions (end-states/outcomes) and detected comparative strategies from the source document.
+
+EVALUATION CRITERIA:
+1. ACCURACY: Does the extracted solution data accurately reflect what's stated in the source document?
+2. COMPLETENESS: Are all explicitly mentioned solutions captured without missing key ones?
+3. FORMAT COMPLIANCE: Does the output follow the expected JSON schema?
+4. CONSISTENCY: Are solution names generic (not provider-specific) as required?
+5. STRATEGY DETECTION: Are comparative strategies correctly identified when present?
+
+SOURCE DOCUMENT:
+{source_content}
+
+LLM OUTPUT TO EVALUATE:
+{llm_output}
+
+SPECIFIC EVALUATION POINTS:
+- Are solution names generic? (✅ "checking account" ❌ "Chase checking account")
+- Are comparative strategies only flagged when document explicitly compares/ranks solutions?
+- Are solutions actual end-states vs requirements/constraints?
+- Is the JSON structure valid and complete?
+
+Provide your evaluation in this JSON format:
+{{
+  "accuracy_score": 1-10,
+  "completeness_score": 1-10,
+  "format_compliance_score": 1-10,
+  "consistency_score": 1-10,
+  "strategy_detection_score": 1-10,
+  "overall_score": 1-10,
+  "issues_found": [
+    "Specific issues with the extraction"
+  ],
+  "positive_aspects": [
+    "Things the LLM did well"
+  ],
+  "recommendations": [
+    "Specific improvements for future extractions"
+  ],
+  "critical_errors": [
+    "Any major errors that would impact downstream processing"
+  ]
+}}

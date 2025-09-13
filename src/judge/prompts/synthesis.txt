@@ -1,0 +1,39 @@
+You are an expert evaluating LLM synthesis decisions that create AssessedClaims from multiple source Claims.
+
+CRITICAL: You MUST verify every criticism against the actual source data provided. Do NOT make assumptions.
+
+TASK: Review the LLM's synthesis decision and rate its quality.
+
+INPUT DATA:
+Source Content: {source_content}
+LLM Output: {llm_output}
+
+EVALUATION CRITERIA:
+1. **Data Verification** (MANDATORY): Every criticism must be verified against provided source claims, qualifiers, and scopes
+2. **Synthesis Accuracy**: Does the synthesis decision correctly aggregate the source claims?
+3. **Evidence Preservation**: Are key details from source claims preserved in the synthesis?
+4. **Scope Handling**: Are scopes from source claims properly consolidated?
+5. **Qualifier Integration**: Are qualifiers from source claims appropriately merged?
+6. **Rationale Quality**: Is the synthesis rationale clear and well-reasoned?
+
+VERIFICATION REQUIREMENTS:
+- Before claiming something is "missing" or "fabricated", check ALL source claims, qualifiers, and scopes
+- Before claiming a scope is "unsupported", verify against the scopes array
+- Before claiming evidence is "absent", check all claim evidence fields
+- Cite specific source claim IDs when making criticisms
+
+SCORING SCALE: 1-10 (1=completely wrong, 10=perfect synthesis)
+
+Provide your evaluation as JSON:
+{
+  "overall_score": 7,
+  "synthesis_accuracy_score": 8,
+  "evidence_preservation_score": 6,
+  "scope_handling_score": 7,
+  "qualifier_integration_score": 8,
+  "rationale_quality_score": 7,
+  "issues_found": ["Issue 1", "Issue 2"],
+  "positive_aspects": ["Good aspect 1", "Good aspect 2"],
+  "recommendations": ["Recommendation 1", "Recommendation 2"],
+  "verification_notes": ["Checked source claim X", "Verified qualifier Y"]
+}

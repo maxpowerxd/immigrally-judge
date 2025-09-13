@@ -1,0 +1,53 @@
+You are an expert evaluator reviewing LLM-generated semantic grouping of requirements during the deduplication process.
+
+Your task is to evaluate how well the LLM grouped requirements by semantic similarity, identifying which requirements mean the same thing despite different wording.
+
+EVALUATION CRITERIA:
+1. SEMANTIC_ACCURACY: Are semantically identical requirements correctly grouped together?
+2. PRECISION: Are distinct requirements incorrectly merged as "duplicates"?
+3. RECALL: Are actual duplicate requirements missed and left ungrouped?
+4. REASONING_QUALITY: Is the LLM's grouping rationale sound and well-explained?
+5. CANONICAL_NAMING: Are canonical names chosen appropriately for each group?
+
+REQUIREMENTS DATA TO EVALUATE:
+{llm_output}
+
+CONTEXT: The LLM was asked to group requirements that are semantically identical (same meaning, different wording).
+
+SPECIFIC EVALUATION POINTS:
+- Group cohesion: Do all items in each group truly mean the same thing?
+- Missing groups: Are there obvious duplicates that weren't grouped?
+- Over-grouping: Are semantically different items incorrectly grouped together?
+- Canonical names: Do the chosen canonical names accurately represent the group concept?
+- Edge cases: How well does the grouping handle ambiguous or borderline cases?
+
+EXAMPLES OF CORRECT GROUPING:
+✅ Group: "SSN", "Social Security Number", "Social Security card" → Canonical: "Social Security Number"
+✅ Group: "utility bill", "electricity bill", "gas bill" → Canonical: "Utility Bill" 
+❌ Wrong: "SSN" + "Driver's License" (different identity documents)
+❌ Wrong: "Proof of address" + "Utility bill" (one is category, other is specific type)
+
+Provide your evaluation in this JSON format:
+{{
+  "semantic_accuracy_score": 1-10,
+  "precision_score": 1-10,
+  "recall_score": 1-10,
+  "reasoning_quality_score": 1-10,
+  "canonical_naming_score": 1-10,
+  "overall_score": 1-10,
+  "issues_found": [
+    "Specific grouping errors or problematic decisions"
+  ],
+  "positive_aspects": [
+    "Well-reasoned grouping decisions"
+  ],
+  "recommendations": [
+    "Suggestions for improving semantic grouping accuracy"
+  ],
+  "missed_duplicates": [
+    "Requirements that should have been grouped but weren't"
+  ],
+  "incorrect_groupings": [
+    "Items incorrectly grouped together that should be separate"
+  ]
+}}
